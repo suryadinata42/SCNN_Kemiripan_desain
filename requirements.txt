@@ -1,0 +1,23 @@
+# Web Framework & Keamanan
+Flask==3.0.3
+Werkzeug==3.0.3
+python-dotenv==1.0.1
+
+# Database (MySQL via Laragon / SQLite bawaan Python)
+Flask-SQLAlchemy==3.1.1
+PyMySQL==1.1.1
+
+# Pengolahan Citra & Numerik
+numpy==1.26.4
+opencv-python==4.10.0.84
+Pillow==10.4.0
+scikit-learn==1.5.1
+
+# Deep Learning (Siamese CNN)
+# Pilih salah satu sesuai yang kamu pakai:
+# Opsi A (PyTorch - lebih ringan & mudah di Windows):
+torch
+torchvision
+
+# Opsi B (TensorFlow/Keras - hapus tanda # jika lebih suka TF):
+# tensorflow==2.17.0

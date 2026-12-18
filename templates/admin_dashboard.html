@@ -1,0 +1,210 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Kelola Dataset Referensi — Dashboard Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <div>
+    <h1 class="nb-heading" style="font-size: 1.6rem;">Kelola Dataset Referensi</h1>
+    <p style="color: var(--text-muted); font-size: 0.93rem;">
+      Total tersimpan: <strong>{{ total_all }}</strong> citra referensi dengan ekstraksi <em>feature embedding</em> SCNN.
+    </p>
+  </div>
+  <button type="button" id="btnOpenTambah" class="nb-btn nb-btn-green">
+    + Tambah Data Referensi
+  </button>
+</div>
+
+<!-- Filter Kategori -->
+<div class="filter-tabs" role="tablist" aria-label="Filter Kategori Dataset">
+  <a href="{{ url_for('admin.dashboard', kategori='semua') }}" class="filter-tab {% if active_kategori == 'semua' %}active{% endif %}">Semua</a>
+  <a href="{{ url_for('admin.dashboard', kategori='logo') }}" class="filter-tab {% if active_kategori == 'logo' %}active{% endif %}">Logo</a>
+  <a href="{{ url_for('admin.dashboard', kategori='poster') }}" class="filter-tab {% if active_kategori == 'poster' %}active{% endif %}">Poster</a>
+  <a href="{{ url_for('admin.dashboard', kategori='ilustrasi') }}" class="filter-tab {% if active_kategori == 'ilustrasi' %}active{% endif %}">Ilustrasi</a>
+</div>
+
+<!-- Tabel Dataset -->
+<div class="nb-table-wrap">
+  <table class="nb-table">
+    <thead>
+      <tr>
+        <th style="width: 60px;">No</th>
+        <th style="width: 100px;">Thumbnail</th>
+        <th>Judul Desain</th>
+        <th style="width: 130px;">Kategori</th>
+        <th style="width: 170px;">Tanggal Upload</th>
+        <th style="width: 170px;">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if dataset_list %}
+        {% for item in dataset_list %}
+        <tr>
+          <td><strong>{{ (pagination.page - 1) * pagination.per_page + loop.index }}</strong></td>
+          <td>
+            <img
+              src="{{ url_for('public.serve_upload', filename=item.path_gambar) }}"
+              alt="{{ item.judul_desain }}"
+              class="table-thumb"
+              loading="lazy"
+            >
+          </td>
+          <td>
+            <div style="font-weight: 700;">{{ item.judul_desain }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Embedding SCNN siap</div>
+          </td>
+          <td>
+            {% if item.kategori == 'logo' %}
+              <span class="nb-badge nb-badge-yellow">Logo</span>
+            {% elif item.kategori == 'poster' %}
+              <span class="nb-badge nb-badge-orange">Poster</span>
+            {% else %}
+              <span class="nb-badge nb-badge-green">Ilustrasi</span>
+            {% endif %}
+          </td>
+          <td>{{ item.tanggal_upload.strftime('%d %b %Y %H:%M') }}</td>
+          <td>
+            <div class="action-group">
+              <button
+                type="button"
+                class="nb-btn nb-btn-sm nb-btn-yellow btn-edit-dataset"
+                data-id="{{ item.id_referensi }}"
+                data-judul="{{ item.judul_desain }}"
+                data-kategori="{{ item.kategori }}"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="nb-btn nb-btn-sm nb-btn-danger btn-hapus-dataset"
+                data-id="{{ item.id_referensi }}"
+                data-judul="{{ item.judul_desain }}"
+              >
+                Hapus
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <p style="font-weight: 700; margin-bottom: 6px;">Belum ada data referensi pada kategori ini.</p>
+              <p style="font-size: 0.9rem;">Klik tombol <strong>+ Tambah Data Referensi</strong> untuk menambahkan citra desain grafis 2D.</p>
+            </div>
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagination and pagination.pages > 1 %}
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 20px;">
+  <div style="font-weight: 700; font-size: 0.92rem;">
+    Halaman {{ pagination.page }} dari {{ pagination.pages }} (Menampilkan {{ dataset_list|length }} dari {{ pagination.total }} data)
+  </div>
+  <div style="display: flex; gap: 10px;">
+    {% if pagination.has_prev %}
+      <a href="{{ url_for('admin.dashboard', kategori=active_kategori, page=pagination.prev_num) }}" class="nb-btn nb-btn-sm">&larr; Sebelumnya</a>
+    {% else %}
+      <button type="button" class="nb-btn nb-btn-sm" disabled>&larr; Sebelumnya</button>
+    {% endif %}
+    {% if pagination.has_next %}
+      <a href="{{ url_for('admin.dashboard', kategori=active_kategori, page=pagination.next_num) }}" class="nb-btn nb-btn-sm nb-btn-yellow">Berikutnya &rarr;</a>
+    {% else %}
+      <button type="button" class="nb-btn nb-btn-sm" disabled>Berikutnya &rarr;</button>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Modal Tambah Data Referensi -->
+<div id="modalTambah" class="nb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTambahTitle">
+  <div class="nb-card nb-modal">
+    <div class="nb-modal-header">
+      <h2 id="modalTambahTitle" class="nb-heading" style="font-size: 1.2rem;">Tambah Data Referensi</h2>
+      <button type="button" class="nb-btn nb-btn-sm" data-close-modal="modalTambah">&times;</button>
+    </div>
+    <form action="{{ url_for('admin.tambah_dataset') }}" method="POST" enctype="multipart/form-data">
+      <div class="nb-form-group">
+        <label for="tambahJudul" class="nb-label">Judul Desain</label>
+        <input type="text" id="tambahJudul" name="judul_desain" class="nb-input" placeholder="Contoh: Logo Kopi Nusantara" required>
+      </div>
+      <div class="nb-form-group">
+        <label for="tambahKategori" class="nb-label">Kategori</label>
+        <select id="tambahKategori" name="kategori" class="nb-select" required>
+          <option value="logo">Logo</option>
+          <option value="poster">Poster</option>
+          <option value="ilustrasi">Ilustrasi</option>
+        </select>
+      </div>
+      <div class="nb-form-group">
+        <label for="tambahGambar" class="nb-label">File Citra (JPG, JPEG, PNG — Maks. 5 MB)</label>
+        <input type="file" id="tambahGambar" name="gambar" class="nb-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" class="nb-btn nb-btn-sm" data-close-modal="modalTambah">Batal</button>
+        <button type="submit" class="nb-btn nb-btn-green">Simpan &amp; Ekstrak SCNN</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit Data Referensi -->
+<div id="modalEdit" class="nb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalEditTitle">
+  <div class="nb-card nb-modal">
+    <div class="nb-modal-header">
+      <h2 id="modalEditTitle" class="nb-heading" style="font-size: 1.2rem;">Edit Data Referensi</h2>
+      <button type="button" class="nb-btn nb-btn-sm" data-close-modal="modalEdit">&times;</button>
+    </div>
+    <form id="formEditDataset" method="POST" enctype="multipart/form-data">
+      <div class="nb-form-group">
+        <label for="editJudul" class="nb-label">Judul Desain</label>
+        <input type="text" id="editJudul" name="judul_desain" class="nb-input" required>
+      </div>
+      <div class="nb-form-group">
+        <label for="editKategori" class="nb-label">Kategori</label>
+        <select id="editKategori" name="kategori" class="nb-select" required>
+          <option value="logo">Logo</option>
+          <option value="poster">Poster</option>
+          <option value="ilustrasi">Ilustrasi</option>
+        </select>
+      </div>
+      <div class="nb-form-group">
+        <label for="editGambar" class="nb-label">Ganti Gambar (Opsional — JPG, JPEG, PNG)</label>
+        <input type="file" id="editGambar" name="gambar" class="nb-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Biarkan kosong jika tidak ingin mengganti gambar referensi.</p>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" class="nb-btn nb-btn-sm" data-close-modal="modalEdit">Batal</button>
+        <button type="submit" class="nb-btn nb-btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus -->
+<div id="modalHapus" class="nb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalHapusTitle">
+  <div class="nb-card nb-modal">
+    <div class="nb-modal-header">
+      <h2 id="modalHapusTitle" class="nb-heading" style="font-size: 1.2rem;">Konfirmasi Hapus</h2>
+      <button type="button" class="nb-btn nb-btn-sm" data-close-modal="modalHapus">&times;</button>
+    </div>
+    <p style="margin-bottom: 20px;">
+      Apakah Anda yakin ingin menghapus data referensi <strong id="hapusJudulText"></strong>? Tindakan ini tidak dapat dibatalkan.
+    </p>
+    <form id="formHapusDataset" method="POST">
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="nb-btn nb-btn-sm" data-close-modal="modalHapus">Batal</button>
+        <button type="submit" class="nb-btn nb-btn-danger">Ya, Hapus</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

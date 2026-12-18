@@ -1,0 +1,89 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Laporan Statistik &amp; Riwayat Pengujian — Dashboard Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <div>
+    <h1 class="nb-heading" style="font-size: 1.6rem;">Laporan Statistik &amp; Riwayat Pengujian</h1>
+    <p style="color: var(--text-muted); font-size: 0.93rem;">
+      Rekapitulasi aktivitas deteksi kemiripan desain grafis 2D oleh pengguna.
+    </p>
+  </div>
+</div>
+
+<!-- 3 KPI Cards -->
+<div class="kpi-grid">
+  <div class="nb-card-sm kpi-card kpi-yellow">
+    <div class="kpi-label">Total Dataset Referensi</div>
+    <div class="kpi-value">{{ total_dataset }} Citra</div>
+  </div>
+
+  <div class="nb-card-sm kpi-card kpi-orange">
+    <div class="kpi-label">Total Pengujian Pengguna</div>
+    <div class="kpi-value">{{ total_pengujian }} Pengecekan</div>
+  </div>
+
+  <div class="nb-card-sm kpi-card kpi-green">
+    <div class="kpi-label">Rata-rata Kemiripan</div>
+    <div class="kpi-value">{{ "%.2f"|format(rata_rata_kemiripan) }}%</div>
+  </div>
+</div>
+
+<!-- Tabel Rekap Log Pengujian -->
+<div class="nb-table-wrap">
+  <table class="nb-table">
+    <thead>
+      <tr>
+        <th style="width: 60px;">No</th>
+        <th style="width: 185px;">Waktu Pengujian</th>
+        <th style="width: 110px;">Citra Uji</th>
+        <th style="width: 120px;">Citra Referensi</th>
+        <th style="width: 120px;">Skor (%)</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if riwayat_list %}
+        {% for row in riwayat_list %}
+        <tr>
+          <td><strong>{{ loop.index }}</strong></td>
+          <td>{{ row.waktu_pengujian.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+          <td>
+            <img
+              src="{{ url_for('public.serve_upload', filename=row.path_citra_uji) }}"
+              alt="Citra Uji #{{ row.id_pengujian }}"
+              class="table-thumb"
+            >
+          </td>
+          <td>
+            <img
+              src="{{ url_for('public.serve_upload', filename=row.path_citra_referensi) }}"
+              alt="Citra Referensi #{{ row.id_pengujian }}"
+              class="table-thumb"
+            >
+          </td>
+          <td><strong>{{ "%.2f"|format(row.skor_kemiripan) }}%</strong></td>
+          <td>
+            {% if row.skor_kemiripan >= 75 %}
+              <span class="nb-badge nb-badge-orange">{{ row.status_kemiripan }}</span>
+            {% else %}
+              <span class="nb-badge nb-badge-green">{{ row.status_kemiripan }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <p style="font-weight: 700; margin-bottom: 6px;">Data log riwayat pengujian masih kosong.</p>
+              <p style="font-size: 0.9rem;">Riwayat akan tercatat otomatis setiap kali pengguna melakukan deteksi kemiripan di halaman utama.</p>
+            </div>
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

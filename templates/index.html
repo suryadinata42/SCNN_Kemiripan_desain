@@ -1,0 +1,239 @@
+{% extends "base_public.html" %}
+
+{% block title %}Beranda — Deteksi Kemiripan Desain Grafis 2D (SCNN){% endblock %}
+
+{% block content %}
+<div class="nb-container-home">
+  <section class="nb-hero-compact">
+    <!-- Doodle Neo-Brutalism Kiri: Sparkle + Lingkaran + Zigzag -->
+    <svg class="nb-sticker nb-sticker-left" width="84" height="58" viewBox="0 0 84 58" fill="none" aria-hidden="true">
+      <path d="M22 4L26.2 16.8L39 21L26.2 25.2L22 38L17.8 25.2L5 21L17.8 16.8L22 4Z" fill="#FED41A" stroke="#1A1A1A" stroke-width="2.8" stroke-linejoin="round"/>
+      <circle cx="52" cy="14" r="7" fill="#FE8504" stroke="#1A1A1A" stroke-width="2.6"/>
+      <path d="M40 46L48 38L56 46L64 38L72 46" stroke="#39AC00" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M40 46L48 38L56 46L64 38L72 46" stroke="#1A1A1A" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <h1>Deteksi Kemiripan Desain Grafis 2D (Siamese CNN)</h1>
+    <p>Unggah dua citra desain grafis 2D untuk menganalisis tingkat kemiripan visual menggunakan SCNN dan Cosine Similarity.</p>
+
+    <!-- Doodle Neo-Brutalism Kanan: Kotak Geometris + Sparkle + Panah -->
+    <svg class="nb-sticker nb-sticker-right" width="84" height="58" viewBox="0 0 84 58" fill="none" aria-hidden="true">
+      <rect x="40" y="10" width="24" height="24" rx="5" fill="#FE8504" stroke="#1A1A1A" stroke-width="2.8" transform="rotate(8 52 22)"/>
+      <circle cx="68" cy="12" r="7" fill="#39AC00" stroke="#1A1A1A" stroke-width="2.6"/>
+      <path d="M20 8L22.8 16.2L31 19L22.8 21.8L20 30L17.2 21.8L9 19L17.2 16.2L20 8Z" fill="#FED41A" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M14 44C24 44 30 40 34 48" stroke="#1A1A1A" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M29 47L34.5 49L35.5 43" stroke="#1A1A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </section>
+
+  {% if not dataset_ready %}
+  <div class="nb-alert nb-alert-warning" role="alert">
+    <div>
+      <strong>Dataset Referensi Belum Tersedia:</strong>
+      Saat ini Admin belum mengunggah dataset citra referensi ke dalam sistem. Mohon tunggu Admin mengelola konten data terlebih dahulu sebelum melakukan deteksi kemiripan.
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="deteksiAlert" style="display: none;" role="alert"></div>
+
+  <form id="deteksiForm" enctype="multipart/form-data">
+    <div class="upload-grid">
+      <!-- Kartu Unggah Citra Uji -->
+      <div class="nb-card upload-card">
+        <!-- Stiker Bintang Hijau Sudut Kiri Bawah -->
+        <svg class="nb-card-sticker-bl" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2L17.2 10.8L26 14L17.2 17.2L14 26L10.8 17.2L2 14L10.8 10.8L14 2Z" fill="#39AC00" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="upload-card-header">
+          <div class="upload-card-title-wrap">
+            <span class="upload-title-icon icon-orange" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </span>
+            <h2 class="upload-card-title">Unggah Citra Uji (Desain Baru)</h2>
+          </div>
+          <span class="nb-badge nb-badge-yellow">Citra 1</span>
+        </div>
+
+        <div class="dropzone" id="dropzoneUji">
+          <input type="file" id="inputCitraUji" name="citra_uji" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+          <div class="dropzone-placeholder">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="5" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.6"/>
+                <circle cx="11.5" cy="12" r="2.8" fill="#FE8504" stroke="#1A1A1A" stroke-width="2.2"/>
+                <path d="M5 23L12.5 16L17.5 20.5L21.5 16.5L27 22" stroke="#1A1A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p style="font-weight: 800; font-size: 0.94rem; margin-bottom: 2px;">Pilih File / Seret ke Sini</p>
+            <div class="dropzone-tags">
+              <span class="nb-mini-tag tag-yellow">PNG / JPG</span>
+              <span class="nb-mini-tag">Desain Grafis 2D</span>
+              <span class="nb-mini-tag tag-green">Maks. 5 MB</span>
+            </div>
+          </div>
+
+          <div class="dropzone-preview">
+            <div class="preview-stage">
+              <img id="previewUji" src="" alt="Pratinjau Citra Uji">
+              <span class="preview-ready-badge">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Siap
+              </span>
+            </div>
+            <div class="preview-footer">
+              <div class="file-info-group">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" fill="#FED41A"></rect>
+                  <circle cx="9" cy="9" r="1.5" fill="#1A1A1A"></circle>
+                  <path d="M21 15l-5-5L5 21"></path>
+                </svg>
+                <span id="metaUjiName" class="file-meta-name"></span>
+                <span id="metaUjiSize" class="file-meta-size"></span>
+              </div>
+              <button type="button" id="clearUji" class="nb-btn nb-btn-sm nb-btn-yellow btn-replace-img">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                Ganti Gambar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Badge Pemisah VS / Bandingkan -->
+      <div class="vs-divider" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="margin-bottom: 6px;">
+          <circle cx="8" cy="8" r="5" fill="#FE8504" stroke="#1A1A1A" stroke-width="2.2"/>
+        </svg>
+        <div class="vs-badge" title="Bandingkan Citra 1 &amp; Citra 2">
+          <span>VS</span>
+          <span class="vs-badge-arrows">&#8644;</span>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="margin-top: 6px;">
+          <circle cx="8" cy="8" r="5" fill="#39AC00" stroke="#1A1A1A" stroke-width="2.2"/>
+        </svg>
+      </div>
+
+      <!-- Kartu Unggah Citra Referensi -->
+      <div class="nb-card upload-card">
+        <!-- Stiker Sparkle Oranye di Sudut Kanan Atas -->
+        <svg class="nb-card-sticker" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2L17.2 10.8L26 14L17.2 17.2L14 26L10.8 17.2L2 14L10.8 10.8L14 2Z" fill="#FE8504" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="upload-card-header">
+          <div class="upload-card-title-wrap">
+            <span class="upload-title-icon icon-green" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="14" height="14" rx="2"></rect>
+                <path d="M7 21h12a2 2 0 0 0 2-2V7"></path>
+              </svg>
+            </span>
+            <h2 class="upload-card-title">Unggah Citra Referensi</h2>
+          </div>
+          <span class="nb-badge nb-badge-yellow">Citra 2</span>
+        </div>
+
+        <div class="dropzone" id="dropzoneRef">
+          <input type="file" id="inputCitraRef" name="citra_referensi" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+          <div class="dropzone-placeholder">
+            <div class="dropzone-icon orange-tint" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                <rect x="8" y="4" width="20" height="18" rx="3.5" fill="#FED41A" stroke="#1A1A1A" stroke-width="2.5"/>
+                <rect x="4" y="10" width="20" height="18" rx="3.5" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.6"/>
+                <circle cx="10.5" cy="16.5" r="2.3" fill="#39AC00" stroke="#1A1A1A" stroke-width="2"/>
+                <path d="M5.5 24.5L11.5 19L16 23L19.5 19.8L23 23.5" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p style="font-weight: 800; font-size: 0.94rem; margin-bottom: 2px;">Pilih File / Seret ke Sini</p>
+            <div class="dropzone-tags">
+              <span class="nb-mini-tag tag-yellow">PNG / JPG</span>
+              <span class="nb-mini-tag">Desain Grafis 2D</span>
+              <span class="nb-mini-tag tag-green">Maks. 5 MB</span>
+            </div>
+          </div>
+
+          <div class="dropzone-preview">
+            <div class="preview-stage">
+              <img id="previewRef" src="" alt="Pratinjau Citra Referensi">
+              <span class="preview-ready-badge">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Siap
+              </span>
+            </div>
+            <div class="preview-footer">
+              <div class="file-info-group">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" fill="#FED41A"></rect>
+                  <circle cx="9" cy="9" r="1.5" fill="#1A1A1A"></circle>
+                  <path d="M21 15l-5-5L5 21"></path>
+                </svg>
+                <span id="metaRefName" class="file-meta-name"></span>
+                <span id="metaRefSize" class="file-meta-size"></span>
+              </div>
+              <button type="button" id="clearRef" class="nb-btn nb-btn-sm nb-btn-yellow btn-replace-img">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                Ganti Gambar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detect-action-wrap">
+      <button type="submit" id="btnDeteksi" class="nb-btn nb-btn-primary nb-btn-lg" {% if not dataset_ready %}disabled{% endif %}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        Deteksi Kemiripan
+      </button>
+    </div>
+  </form>
+
+  <!-- Kartu Hasil Analisis Kemiripan -->
+  <section id="resultCard" class="nb-card result-card" aria-live="polite">
+    <div class="result-layout">
+      <div id="resultIconBox" class="result-status-icon-box is-safe" aria-hidden="true"></div>
+      <div class="result-content">
+        <div class="result-header">
+          <h2 class="nb-heading" style="font-size: 1.15rem;">Hasil Analisis Kemiripan &rarr;</h2>
+          <span id="resultPercent" class="result-score-big">0.00%</span>
+        </div>
+
+        <div class="nb-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+          <div id="resultBar" class="nb-progress-bar bar-safe"></div>
+        </div>
+
+        <div class="result-footer">
+          <div>
+            <div id="resultTextScore" style="font-weight: 800; font-size: 0.96rem;">Skor Cosine Similarity: 0.00%</div>
+            <div id="resultTimestamp" style="font-size: 0.82rem; color: var(--text-muted);"></div>
+          </div>
+          <span id="resultStatusBadge" class="nb-badge nb-badge-green">Tidak Mirip</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/deteksi.js') }}"></script>
+{% endblock %}

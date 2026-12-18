@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Sistem Deteksi Kemiripan Desain Grafis 2D{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/neobrutalism.css') }}">
+</head>
+<body>
+  <header class="nb-navbar">
+    <div class="nb-navbar-inner">
+      <a href="{{ url_for('public.index') }}" class="nb-brand">
+        <span class="nb-brand-icon">2D</span>
+        <span>Sistem Deteksi Kemiripan Desain Grafis 2D</span>
+      </a>
+      <nav class="nb-nav-menu" aria-label="Navigasi Utama">
+        <a href="{{ url_for('public.index') }}" class="nb-nav-link {% if active_nav == 'beranda' %}active{% endif %}">Beranda</a>
+        <a href="{{ url_for('public.informasi') }}" class="nb-nav-link {% if active_nav == 'informasi' %}active{% endif %}">Informasi</a>
+        <a href="{{ url_for('admin.login') }}" class="nb-btn nb-btn-sm {% if active_nav == 'admin' %}nb-btn-yellow{% endif %}">Portal Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

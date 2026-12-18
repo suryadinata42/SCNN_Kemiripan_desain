@@ -1,0 +1,98 @@
+{% extends "base_public.html" %}
+
+{% block title %}Informasi Sistem — Deteksi Kemiripan Desain Grafis 2D{% endblock %}
+
+{% block content %}
+<div class="nb-container">
+  <section class="nb-hero">
+    <h1>Informasi Sistem &amp; Panduan Penggunaan</h1>
+    <p>Penjelasan tata cara penggunaan dan metode deteksi kemiripan desain grafis 2D berbasis Siamese CNN (SCNN) dan Cosine Similarity.</p>
+  </section>
+
+  <!-- Bagian 1: Panduan Penggunaan (4 Langkah) -->
+  <section class="info-section">
+    <h2 class="info-section-title">1. Panduan Penggunaan Sistem</h2>
+    <div class="steps-grid">
+      <div class="nb-card-sm step-card">
+        <div class="step-number">1</div>
+        <h3 style="font-size: 1.02rem; margin-bottom: 6px;">Siapkan Citra</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Siapkan citra uji (desain baru) dan citra referensi dalam format JPG, JPEG, atau PNG.</p>
+      </div>
+
+      <div class="nb-card-sm step-card">
+        <div class="step-number">2</div>
+        <h3 style="font-size: 1.02rem; margin-bottom: 6px;">Unggah Gambar</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Unggah citra uji di kolom kiri dan citra referensi di kolom kanan pada halaman Beranda.</p>
+      </div>
+
+      <div class="nb-card-sm step-card">
+        <div class="step-number">3</div>
+        <h3 style="font-size: 1.02rem; margin-bottom: 6px;">Klik Deteksi</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Tekan tombol <strong>Deteksi Kemiripan</strong> untuk memproses ekstraksi fitur menggunakan model SCNN.</p>
+      </div>
+
+      <div class="nb-card-sm step-card">
+        <div class="step-number">4</div>
+        <h3 style="font-size: 1.02rem; margin-bottom: 6px;">Lihat Hasil</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Baca persentase <em>Cosine Similarity</em> (0%–100%) beserta status kemiripan desain grafis Anda.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bagian 2: Ketentuan & Format Citra -->
+  <section class="info-section">
+    <h2 class="info-section-title">2. Ketentuan &amp; Format Citra yang Didukung</h2>
+    <div class="rules-grid">
+      <div class="nb-card-sm rule-card">
+        <span class="nb-badge nb-badge-yellow" style="margin-bottom: 12px;">Format &amp; Ukuran</span>
+        <p style="font-size: 0.93rem;">
+          File didukung: <strong>JPG, JPEG, PNG</strong>.<br>
+          Ukuran maksimal: <strong>5 MB</strong> per gambar.
+        </p>
+      </div>
+
+      <div class="nb-card-sm rule-card">
+        <span class="nb-badge nb-badge-orange" style="margin-bottom: 12px;">Kategori Desain</span>
+        <p style="font-size: 0.93rem;">
+          Mencakup desain grafis 2D kategori <strong>Logo</strong>, <strong>Poster</strong>, dan <strong>Ilustrasi</strong>.
+        </p>
+      </div>
+
+      <div class="nb-card-sm rule-card">
+        <span class="nb-badge nb-badge-green" style="margin-bottom: 12px;">Standar Input</span>
+        <p style="font-size: 0.93rem;">
+          Resolusi disarankan minimal <strong>224 &times; 224 piksel</strong>. Sistem melakukan <em>auto-preprocessing</em> secara otomatis.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bagian 3: Tentang Metode Pemrosesan -->
+  <section class="info-section">
+    <h2 class="info-section-title">3. Tentang Metode Pemrosesan (SCNN &amp; Cosine Similarity)</h2>
+    <div class="method-grid">
+      <article class="nb-card method-card">
+        <div class="method-card-header yellow">Siamese CNN (SCNN)</div>
+        <div class="method-card-body">
+          <p style="font-size: 0.95rem;">
+            Arsitektur jaringan saraf konvolusional kembar (<em>weight sharing</em>) yang menerima pasangan citra desain grafis 2D dan mengekstrak fitur visual dari kedua citra menjadi vektor representasi (<em>feature embedding</em>) secara konsisten dan efisien.
+          </p>
+        </div>
+      </article>
+
+      <article class="nb-card method-card">
+        <div class="method-card-header green">Cosine Similarity</div>
+        <div class="method-card-body">
+          <p style="font-size: 0.95rem;">
+            Metrik perhitungan sudut antar-vektor fitur untuk mengukur tingkat kesamaan visual secara matematis. Nilai kemiripan dikonversi ke rentang persentase <strong>0% hingga 100%</strong> untuk menentukan status kemiripan desain.
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div style="text-align: center; margin-top: 12px;">
+    <a href="{{ url_for('public.index') }}" class="nb-btn nb-btn-primary nb-btn-lg">Mulai Deteksi Sekarang</a>
+  </div>
+</div>
+{% endblock %}

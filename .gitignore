@@ -1,0 +1,23 @@
+# Python & Virtual Environment
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+
+# Local Database & Runtime Uploads
+instance/
+uploads/referensi/*
+uploads/pengujian/*
+!uploads/referensi/.gitkeep
+!uploads/pengujian/.gitkeep
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

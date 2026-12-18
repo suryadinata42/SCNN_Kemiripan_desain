@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard Admin — Deteksi Kemiripan Desain 2D{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/neobrutalism.css') }}">
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <a href="{{ url_for('admin.dashboard') }}" class="nb-brand">
+        <span class="nb-brand-icon">2D</span>
+        <span>Sistem Deteksi Kemiripan Desain Grafis 2D</span>
+      </a>
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <span class="nb-badge nb-badge-yellow">Dashboard Admin — {{ session.get('admin_nama', 'Admin') }}</span>
+        <a href="{{ url_for('public.index') }}" class="nb-btn nb-btn-sm">Lihat Web Publik</a>
+        <form action="{{ url_for('admin.logout') }}" method="POST" style="display: inline;">
+          <button type="submit" class="nb-btn nb-btn-sm nb-btn-danger">Logout</button>
+        </form>
+      </div>
+    </header>
+
+    <div class="admin-body">
+      <aside class="admin-sidebar">
+        <nav class="sidebar-nav" aria-label="Menu Admin">
+          <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if active_sidebar == 'kelola' %}active{% endif %}">
+            <span>Kelola Konten Data</span>
+          </a>
+          <a href="{{ url_for('admin.laporan') }}" class="sidebar-link {% if active_sidebar == 'laporan' %}active{% endif %}">
+            <span>Laporan Statistik</span>
+          </a>
+        </nav>
+      </aside>
+
+      <main class="admin-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="nb-alert nb-alert-{{ category }}">
+                <span>{{ message }}</span>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block admin_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
